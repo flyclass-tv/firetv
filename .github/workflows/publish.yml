@@ -1,0 +1,30 @@
+# Publishes a release from the files pushed to the "publish" branch, then
+# removes that branch. The release is made by GitHub Actions.
+name: Publish
+on:
+  push:
+    branches: [publish]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish
+      - name: Check the APK matches version.json
+        run: |
+          want=$(jq -r .sha256 version.json)
+          got=$(sha256sum FlyClass.apk | cut -d' ' -f1)
+          test "$want" = "$got"
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(jq -r .version version.json)
+          gh release delete "v$v" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "v$v" FlyClass.apk version.json \
+            --target main --title "Fly Class $v" --notes-file notes.md --latest
+      - name: Remove the publish branch
+        run: git push origin --delete publish
