@@ -8,7 +8,7 @@ This page hosts the signed installer only.
 
 ## Install with Downloader
 
-In the Downloader app, enter the address:
+In the Downloader app, enter the code **2504604**, or the address:
 
 ```
 https://github.com/flyclass-tv/firetv/releases/latest/download/FlyClass.apk
